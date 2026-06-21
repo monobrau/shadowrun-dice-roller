@@ -1399,4 +1399,146 @@ header h1 {
     }
 }
 
+.setting-hint {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.8em;
+    margin-top: 4px;
+}
+
+.edge-track-row, .condition-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.condition-boxes {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.condition-box {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--accent-primary);
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.condition-box.filled {
+    background: var(--glitch);
+}
+
+.skill-ratings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.skill-rating-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85em;
+}
+
+.skill-rating-item input {
+    width: 48px;
+}
+
+.pool-breakdown {
+    color: var(--text-secondary);
+    font-size: 0.9em;
+    margin: 8px 0;
+}
+
+.inline-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.9em;
+    margin-left: 8px;
+}
+
+.roll-label-group {
+    flex: 1;
+    min-width: 200px;
+}
+
+.roll-label-input {
+    width: 100%;
+    padding: 8px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    color: var(--text-primary);
+}
+
+.pre-edge-section {
+    margin: 12px 0;
+    padding: 12px;
+    background: var(--bg-secondary);
+    border-radius: 8px;
+}
+
+.pre-edge-section h3, .edge-actions h3 {
+    margin-bottom: 10px;
+    font-size: 1em;
+}
+
+.results-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.glitch-cleared {
+    color: var(--success);
+    text-align: center;
+    padding: 8px;
+    font-weight: 600;
+}
+
+.buy-hits-controls {
+    margin-top: 8px;
+}
+
+.buy-hits-result {
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 20px;
+}
+
+.opposed-glitch {
+    font-size: 0.85em;
+    font-weight: 600;
+    margin: 4px 0;
+}
+
+.opposed-glitch.glitch { color: var(--glitch); }
+.opposed-glitch.critical-glitch { color: var(--dice-1); }
+
+.opposed-edge-row, .opposed-pre-edge {
+    margin-bottom: 12px;
+}
+
+.opposed-reset-btn, .stats-reset-btn, .preset-save-btn {
+    width: 100%;
+    margin-top: 15px;
+}
+
+.initiative-edge-btn {
+    padding: 4px 8px !important;
+    font-size: 0.75em !important;
+}
+
+.btn-small {
+    padding: 6px 10px !important;
+    font-size: 0.85em !important;
+}
 

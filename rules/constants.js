@@ -1,0 +1,13 @@
+export const MAX_EDGE = 7;
+export const MAX_DICE_POOL = 99;
+export const MIN_DICE_POOL = 1;
+export const MAX_ATTRIBUTE = 12;
+export const MIN_ATTRIBUTE = 1;
+export const MAX_SKILL = 12;
+export const MIN_SKILL = 0;
+export const MAX_MODIFIER = 20;
+export const MIN_MODIFIER = -20;
+export const MAX_HISTORY = 50;
+export const MAX_INITIATIVE_DICE = 5;
+export const MIN_INITIATIVE_DICE = 1;
+export const CHARACTER_EXPORT_VERSION = '2.0';

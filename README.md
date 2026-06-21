@@ -1,106 +1,98 @@
 # Shadowrun 6th Edition Dice Roller
 
-A web-based dice roller for Shadowrun 6th Edition with character stats management, automatic dice pool calculation, and full Edge action support.
+A web-based dice roller for Shadowrun 6th Edition with character stats, SR6 skill pools, Edge boosts, opposed rolls, and initiative tracking.
 
 ## Features
 
 ### Core Dice Rolling
-- **Shadowrun 6E Dice Mechanics**: Proper hit detection (5s and 6s count as hits)
-- **Rule of Six**: Optional exploding dice on 6s
-- **Glitch Detection**: 
-  - Regular glitch: More than half of dice are ones
-  - Critical glitch: All dice are ones
-- **Visual Dice Display**: Color-coded dice with animations
-- **Roll History**: Track your last 50 rolls with timestamps
+- Hits on 5s and 6s (SR6E standard)
+- Glitch: more than half of pool dice are 1s (can succeed with a glitch)
+- Critical glitch: glitch **and** zero hits
+- Optional **house rule**: always explode 6s (off by default; SR6E uses 4-Edge Pre boost for exploding 6s)
+- Buy hits without rolling: 1 hit per 4 dice (GM approval checkbox)
+- Roll labels, copy-to-clipboard, threshold tests
 
-### Character Stats Management
-- **Attributes**: Track all 8 Shadowrun attributes (Body, Agility, Reaction, Strength, Willpower, Logic, Intuition, Charisma)
-- **Custom Skills**: Add and manage custom skills with ratings
-- **Automatic Dice Pool Calculation**: 
-  - Select Attribute 1
-  - Select Attribute 2 OR enter a skill name/rating
-  - Add modifiers (-20 to +20)
-  - Real-time calculated dice pool display
-- **Skill Dropdown**: Quick selection from saved custom skills
+### Character & Pools
+- All 8 attributes, base/current Edge tracking
+- SR6 skill list with linked attributes
+- Skill + linked attribute pool builder
+- Untrained penalty (linked attribute − 1)
+- Specialization (+2) and Expertise (+3)
+- Custom skills, export/import (v2.0 JSON)
+- Stun/Physical condition monitor (click boxes)
 
-### Edge Actions (SR6E Compliant)
-- **Reroll One Die** (1 Edge): Select and reroll any single die
-- **Add +1 to One Die** (2 Edge): Boost a die's value by 1 (max 6)
-- **Buy Automatic Success** (3 Edge): Add one automatic hit
+### Edge Boosts (SR6E)
+One boost per action. Pre-roll and post-roll sections.
 
-### Data Management
-- **Local Storage**: All character data automatically saved in browser
-- **Export/Import**: Save character data to JSON files for backup or sharing
-- **Persistent Settings**: Dice rolling preferences saved between sessions
+| Edge | Boost | Timing |
+|------|-------|--------|
+| 1 | Reroll one die | Post |
+| 1 | +3 Initiative | Any |
+| 2 | +1 to one die | Post |
+| 2 | Negate 1 foe Edge | Pre (opposed) |
+| 3 | Buy automatic hit | Any |
+| 3 | Heal 1 Stun | Any |
+| 4 | Add Edge to pool + explode 6s | Pre |
+| 4 | Reroll all failed dice | Post (blocked if glitch) |
+| 4 | Heal 1 Physical | Any |
+| 5 | 2s count as glitches (target) | Pre (opposed) |
+| 5 | Create special effect | Any |
 
-## How to Use
+### Combat Tools
+- Opposed rolls with glitches, roll both sides, net hits
+- Combat ties go to attacker (toggle for general opposed)
+- Initiative: Reaction + Intuition + sum of 1–5d6, tie-break, +3 Edge button
 
-### Basic Rolling
-1. Enter your dice pool size (or use calculated pool)
-2. Enter your Edge points (0-7)
-3. Click "Roll Dice"
+### Not Modeled
+- AR/DR Edge gain automation, full combat sequence, Edge Actions (separate from Edge Boosts)
 
-### Using Character Stats
-1. Click "👤 Character Stats" to expand the panel
-2. Enter your character's attributes (1-12)
-3. Configure dice pool calculation:
-   - Select Attribute 1
-   - Select Attribute 2 OR enter a skill
-   - Add any modifiers
-4. Check "Use Calculated Pool" to auto-fill dice pool
-5. Roll as normal
+## Usage
 
-### Adding Custom Skills
-1. In the Character Stats panel, click "+ Add Skill"
-2. Enter skill name and rating (0-12)
-3. Skills appear in the dropdown for quick selection
+Open the app via a local web server (ES modules require HTTP):
 
-### Using Edge Actions
-1. After rolling, if you have Edge points, Edge Actions will appear
-2. Click an Edge action button
-3. For "Reroll One Die" or "Add +1 to Die", select which die to modify
-4. The action is applied and Edge points are deducted
+```bash
+npm start
+```
 
-### Exporting/Importing Character
-- **Export**: Click "💾 Export Character to File" to download a JSON file
-- **Import**: Click "📂 Import Character from File" to load a saved character
+Then open **http://127.0.0.1:3000** (or http://localhost:3000).
 
-## Settings
+If you use `npx serve .` without `-l`, it may list extra addresses (often `10.x.x.x`) from virtual adapters on Windows — WSL, Docker, Hyper-V, VPN tunnels, etc. Those are usually **not** your home LAN. Ignore them and use `localhost`, or run `npm start` to bind localhost only.
 
-- **Rule of Six**: Enable/disable exploding dice on 6s
-- **Glitch Detection**: Enable/disable glitch warnings
-- **Dice Roll Sounds**: Optional audio feedback
-- **Default Edge Points**: Set your character's starting Edge
+To share on your local network (phone/tablet at the table):
 
-## Technical Details
+```bash
+npm run start:lan
+```
 
-- Pure HTML, CSS, and JavaScript (no dependencies)
-- LocalStorage for data persistence
-- File API for export/import
-- Responsive design for mobile and desktop
+Use the `192.168.x.x` address from the output, not a `10.x.x.x` address unless that matches your router’s subnet.
 
-## Shadowrun 6E Rules Compliance
+Alternatives:
 
-This dice roller follows Shadowrun 6th Edition rules:
-- Hits on 5s and 6s
-- Rule of Six for exploding dice
-- Glitch detection (more than half dice are ones)
-- Edge actions with correct costs
-- Edge point limit of 7
+```bash
+python -m http.server 8080
+# → http://127.0.0.1:8080
+```
+
+## Tests
+
+```bash
+npm test
+```
+
+## Project Structure
+
+```
+rules/          Pure SR6E rule logic (testable)
+app/            UI and localStorage
+tests/          Node test runner
+index.html      Main page
+styles.css      Styling
+```
 
 ## Browser Compatibility
 
-Works in all modern browsers that support:
-- ES6 JavaScript
-- LocalStorage API
-- File API
-- CSS Grid and Flexbox
+Modern browsers with ES modules, LocalStorage, and Clipboard API.
 
 ## License
 
-This project is open source and available for personal use.
-
-## Contributing
-
-Feel free to submit issues or pull requests for improvements!
-
+Open source for personal use.

@@ -22,9 +22,10 @@
                 <div class="settings-modal-body">
                     <div class="setting-item">
                         <label>
-                            <input type="checkbox" id="ruleOfSix" checked>
-                            Enable Rule of Six (Exploding Dice)
+                            <input type="checkbox" id="houseRuleExplodeSixes">
+                            House Rule: Always Explode 6s
                         </label>
+                        <small class="setting-hint">SR6E default: 6s explode only via 4-Edge Pre boost</small>
                     </div>
                     <div class="setting-item">
                         <label>
@@ -36,6 +37,12 @@
                         <label>
                             <input type="checkbox" id="enableSounds">
                             Enable Dice Roll Sounds
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="opposedCombatMode" checked>
+                            Opposed: Combat ties go to attacker
                         </label>
                     </div>
                     <div class="setting-item">
@@ -55,85 +62,63 @@
             <button class="stats-toggle" id="statsToggle" aria-expanded="false">
                 <span>👤</span> Character Stats
             </button>
-            <div class="stats-content" id="statsContent" aria-expanded="false">
+            <div class="stats-content" id="statsContent" aria-expanded="false" style="display: none;">
                 <div class="stats-section">
                     <h3>Attributes</h3>
                     <div class="stats-grid">
-                        <div class="stat-item">
-                            <label for="attrBody">Body:</label>
-                            <input type="number" id="attrBody" min="1" max="12" value="3" class="stat-input">
-                        </div>
-                        <div class="stat-item">
-                            <label for="attrAgility">Agility:</label>
-                            <input type="number" id="attrAgility" min="1" max="12" value="3" class="stat-input">
-                        </div>
-                        <div class="stat-item">
-                            <label for="attrReaction">Reaction:</label>
-                            <input type="number" id="attrReaction" min="1" max="12" value="3" class="stat-input">
-                        </div>
-                        <div class="stat-item">
-                            <label for="attrStrength">Strength:</label>
-                            <input type="number" id="attrStrength" min="1" max="12" value="3" class="stat-input">
-                        </div>
-                        <div class="stat-item">
-                            <label for="attrWillpower">Willpower:</label>
-                            <input type="number" id="attrWillpower" min="1" max="12" value="3" class="stat-input">
-                        </div>
-                        <div class="stat-item">
-                            <label for="attrLogic">Logic:</label>
-                            <input type="number" id="attrLogic" min="1" max="12" value="3" class="stat-input">
-                        </div>
-                        <div class="stat-item">
-                            <label for="attrIntuition">Intuition:</label>
-                            <input type="number" id="attrIntuition" min="1" max="12" value="3" class="stat-input">
-                        </div>
-                        <div class="stat-item">
-                            <label for="attrCharisma">Charisma:</label>
-                            <input type="number" id="attrCharisma" min="1" max="12" value="3" class="stat-input">
-                        </div>
+                        <div class="stat-item"><label for="attrBody">Body:</label><input type="number" id="attrBody" min="1" max="12" value="3" class="stat-input"></div>
+                        <div class="stat-item"><label for="attrAgility">Agility:</label><input type="number" id="attrAgility" min="1" max="12" value="3" class="stat-input"></div>
+                        <div class="stat-item"><label for="attrReaction">Reaction:</label><input type="number" id="attrReaction" min="1" max="12" value="3" class="stat-input"></div>
+                        <div class="stat-item"><label for="attrStrength">Strength:</label><input type="number" id="attrStrength" min="1" max="12" value="3" class="stat-input"></div>
+                        <div class="stat-item"><label for="attrWillpower">Willpower:</label><input type="number" id="attrWillpower" min="1" max="12" value="3" class="stat-input"></div>
+                        <div class="stat-item"><label for="attrLogic">Logic:</label><input type="number" id="attrLogic" min="1" max="12" value="3" class="stat-input"></div>
+                        <div class="stat-item"><label for="attrIntuition">Intuition:</label><input type="number" id="attrIntuition" min="1" max="12" value="3" class="stat-input"></div>
+                        <div class="stat-item"><label for="attrCharisma">Charisma:</label><input type="number" id="attrCharisma" min="1" max="12" value="3" class="stat-input"></div>
                     </div>
                 </div>
 
                 <div class="stats-section">
-                    <h3>Dice Pool Calculation</h3>
+                    <h3>Edge &amp; Condition</h3>
+                    <div class="edge-track-row">
+                        <label for="baseEdge">Base Edge:</label>
+                        <input type="number" id="baseEdge" min="0" max="7" value="2" class="stat-input">
+                        <label for="currentEdge">Current Edge:</label>
+                        <input type="number" id="currentEdge" min="0" max="7" value="2" class="stat-input">
+                        <button id="syncEdgeToRoll" class="btn-secondary btn-small" type="button">Use Current Edge</button>
+                    </div>
+                    <div class="condition-row">
+                        <label>Stun:</label>
+                        <span id="stunBoxes" class="condition-boxes"></span>
+                        <label>Physical:</label>
+                        <span id="physicalBoxes" class="condition-boxes"></span>
+                    </div>
+                </div>
+
+                <div class="stats-section">
+                    <h3>Dice Pool (Skill + Linked Attribute)</h3>
                     <div class="dice-pool-config">
                         <div class="pool-config-row">
-                            <label for="poolAttribute1">Attribute 1:</label>
-                            <select id="poolAttribute1" class="attribute-select">
-                                <option value="">None</option>
-                                <option value="body">Body</option>
-                                <option value="agility">Agility</option>
-                                <option value="reaction">Reaction</option>
-                                <option value="strength">Strength</option>
-                                <option value="willpower">Willpower</option>
-                                <option value="logic">Logic</option>
-                                <option value="intuition">Intuition</option>
-                                <option value="charisma">Charisma</option>
+                            <label for="poolSkillKey">SR6 Skill:</label>
+                            <select id="poolSkillKey" class="skill-select">
+                                <option value="">-- Select Skill --</option>
                             </select>
                         </div>
                         <div class="pool-config-row">
-                            <label for="poolAttribute2">Attribute 2 / Skill:</label>
-                            <select id="poolAttribute2" class="attribute-select">
-                                <option value="">None</option>
-                                <option value="body">Body</option>
-                                <option value="agility">Agility</option>
-                                <option value="reaction">Reaction</option>
-                                <option value="strength">Strength</option>
-                                <option value="willpower">Willpower</option>
-                                <option value="logic">Logic</option>
-                                <option value="intuition">Intuition</option>
-                                <option value="charisma">Charisma</option>
-                            </select>
-                            <select id="poolSkillSelect" class="skill-select">
-                                <option value="">Select Custom Skill</option>
-                            </select>
-                            <input type="text" id="poolSkill" placeholder="Or enter skill name" class="skill-input">
-                            <input type="number" id="poolSkillValue" min="0" max="12" value="0" placeholder="Skill Rating" class="skill-value-input">
+                            <label for="poolSkillRating">Skill Rating:</label>
+                            <input type="number" id="poolSkillRating" min="0" max="12" value="3" class="skill-value-input">
+                            <label class="inline-check"><input type="checkbox" id="poolSpecialization"> Spec (+2)</label>
+                            <label class="inline-check"><input type="checkbox" id="poolExpertise"> Expert (+3)</label>
+                        </div>
+                        <div class="pool-config-row">
+                            <label for="poolCustomSkill">Custom Skill:</label>
+                            <select id="poolCustomSkill" class="skill-select"><option value="">None</option></select>
+                            <input type="text" id="poolCustomSkillName" placeholder="Or name" class="skill-input">
                         </div>
                         <div class="pool-config-row">
                             <label for="poolModifier">Modifier:</label>
                             <input type="number" id="poolModifier" min="-20" max="20" value="0" class="modifier-input">
                         </div>
+                        <div class="pool-breakdown" id="poolBreakdown"></div>
                         <div class="calculated-pool-display">
                             <label>Calculated Dice Pool:</label>
                             <div class="pool-value" id="calculatedPool">0</div>
@@ -146,58 +131,67 @@
                 </div>
 
                 <div class="stats-section">
+                    <h3>Skill Ratings</h3>
+                    <div id="skillRatingsGrid" class="skill-ratings-grid"></div>
+                </div>
+
+                <div class="stats-section">
                     <h3>Custom Skills</h3>
                     <div id="customSkillsList" class="custom-skills-list"></div>
                     <button id="addSkillBtn" class="btn-secondary">+ Add Skill</button>
                 </div>
 
                 <div class="stats-section">
-                    <h3>Save & Load Character</h3>
+                    <h3>Save &amp; Load Character</h3>
                     <div class="file-actions">
-                        <button id="exportCharacterBtn" class="btn-secondary">💾 Export Character to File</button>
-                        <button id="importCharacterBtn" class="btn-secondary">📂 Import Character from File</button>
+                        <button id="exportCharacterBtn" class="btn-secondary">💾 Export Character</button>
+                        <button id="importCharacterBtn" class="btn-secondary">📂 Import Character</button>
                         <input type="file" id="importCharacterFile" accept=".json" style="display: none;">
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Tab Navigation -->
         <div class="tab-navigation">
             <button class="tab-btn active" data-tab="roll">🎲 Roll Dice</button>
             <button class="tab-btn" data-tab="opposed">⚔️ Opposed Roll</button>
             <button class="tab-btn" data-tab="initiative">⚡ Initiative</button>
         </div>
 
-        <!-- Tab: Roll Dice -->
         <main class="tab-content active" id="tab-roll">
-            <!-- Presets Quick Access -->
             <div class="presets-quick-section">
                 <label>Quick Preset:</label>
-                <select id="quickPresetSelect" class="quick-preset-select">
-                    <option value="">-- Select Preset --</option>
-                </select>
+                <select id="quickPresetSelect" class="quick-preset-select"><option value="">-- Select Preset --</option></select>
                 <button id="managePresetsBtn" class="btn-secondary btn-small">Manage</button>
             </div>
 
             <div class="roll-config-section">
+                <div class="input-group roll-label-group">
+                    <label for="rollLabel">Roll Label:</label>
+                    <input type="text" id="rollLabel" placeholder="e.g. Firearms vs guard" class="roll-label-input">
+                </div>
                 <div class="threshold-controls">
-                    <label>
-                        <input type="checkbox" id="enableThreshold">
-                        Threshold:
-                    </label>
+                    <label><input type="checkbox" id="enableThreshold"> Threshold:</label>
                     <input type="number" id="thresholdValue" min="1" max="20" value="1" disabled>
                 </div>
+                <div class="buy-hits-controls">
+                    <label><input type="checkbox" id="buyHitsMode"> Buy Hits (1 per 4 dice, GM approval)</label>
+                </div>
+            </div>
+
+            <div class="pre-edge-section" id="preEdgeSection">
+                <h3>Pre-Roll Edge Boosts</h3>
+                <div class="edge-buttons" id="preEdgeButtons"></div>
             </div>
 
             <div class="input-section">
                 <div class="input-group">
-                    <label for="dicePool">Dice Pool Size:</label>
-                    <input type="number" id="dicePool" min="1" max="99" value="6" aria-label="Dice pool size">
+                    <label for="dicePool">Dice Pool:</label>
+                    <input type="number" id="dicePool" min="1" max="99" value="6">
                 </div>
                 <div class="input-group">
-                    <label for="edgePoints">Edge Points:</label>
-                    <input type="number" id="edgePoints" min="0" max="7" value="0" aria-label="Edge points">
+                    <label for="edgePoints">Edge:</label>
+                    <input type="number" id="edgePoints" min="0" max="7" value="0">
                 </div>
                 <button id="rollButton" class="btn-primary">Roll Dice</button>
             </div>
@@ -205,89 +199,86 @@
             <div class="results-section" id="resultsSection" style="display: none;">
                 <div class="results-header">
                     <h2>Roll Results</h2>
-                    <div class="hit-count" id="hitCount">0 Hits</div>
-                </div>
-                
-                <div class="glitch-warning" id="glitchWarning" style="display: none;"></div>
-                
-                <div class="dice-display" id="diceDisplay"></div>
-                
-                <div class="edge-actions" id="edgeActions" style="display: none;">
-                    <h3>Edge Actions</h3>
-                    <div class="edge-buttons">
-                        <button id="edgeRerollOneDie" class="btn-edge">Reroll One Die (1 Edge)</button>
-                        <button id="edgeAddOneToDie" class="btn-edge">Add +1 to One Die (2 Edge)</button>
-                        <button id="edgeBuySuccess" class="btn-edge">Buy Automatic Success (3 Edge)</button>
+                    <div class="results-actions">
+                        <button id="copyRollBtn" class="btn-secondary btn-small" type="button">Copy</button>
+                        <div class="hit-count" id="hitCount">0 Hits</div>
                     </div>
+                </div>
+                <div class="glitch-warning" id="glitchWarning" style="display: none;"></div>
+                <div class="glitch-cleared" id="glitchCleared" style="display: none;">Glitch cleared!</div>
+                <div class="dice-display" id="diceDisplay"></div>
+                <div class="edge-actions" id="edgeActions" style="display: none;">
+                    <h3>Post-Roll Edge Boosts <small>(one per action)</small></h3>
+                    <div class="edge-buttons" id="postEdgeButtons"></div>
                     <div id="dieSelectionArea" class="die-selection-area" style="display: none;">
-                        <p>Select a die to modify:</p>
+                        <p id="dieSelectionPrompt">Select a die:</p>
                         <div id="selectableDice" class="selectable-dice"></div>
                         <button id="cancelDieSelection" class="btn-secondary">Cancel</button>
                     </div>
                 </div>
-
                 <div class="roll-summary" id="rollSummary"></div>
             </div>
         </main>
 
-        <!-- Tab: Opposed Roll -->
         <section class="tab-content" id="tab-opposed">
             <div class="opposed-info-banner">
-                <strong>Opposed Roll:</strong> Roll for both attacker and defender, then compare hits to determine the outcome.
+                <strong>Opposed Roll:</strong> Compare hits. Combat ties go to the attacker (toggle in settings for general opposed).
+            </div>
+            <div class="opposed-pre-edge" id="opposedPreEdge">
+                <h3>Pre-Roll Edge</h3>
+                <div class="edge-buttons opposed-edge-row" id="opposedPreEdgeButtons"></div>
             </div>
             <div class="opposed-content">
                 <div class="opposed-grid">
                     <div class="opposed-player">
                         <h3>Attacker</h3>
-                        <div class="input-group">
-                            <label for="attackerPool">Dice Pool:</label>
-                            <input type="number" id="attackerPool" min="1" max="99" value="6">
-                        </div>
+                        <div class="input-group"><label for="attackerPool">Pool:</label><input type="number" id="attackerPool" min="1" max="99" value="6"></div>
+                        <div class="input-group"><label for="attackerEdge">Edge:</label><input type="number" id="attackerEdge" min="0" max="7" value="0"></div>
+                        <button id="useCharPoolAttacker" class="btn-secondary btn-small" type="button">Use Character Pool</button>
                         <button id="rollAttacker" class="btn-secondary">Roll Attacker</button>
                         <div id="attackerResult" class="opposed-result"></div>
                     </div>
                     <div class="opposed-divider"></div>
                     <div class="opposed-player">
                         <h3>Defender</h3>
-                        <div class="input-group">
-                            <label for="defenderPool">Dice Pool:</label>
-                            <input type="number" id="defenderPool" min="1" max="99" value="6">
-                        </div>
+                        <div class="input-group"><label for="defenderPool">Pool:</label><input type="number" id="defenderPool" min="1" max="99" value="6"></div>
+                        <div class="input-group"><label for="defenderEdge">Edge:</label><input type="number" id="defenderEdge" min="0" max="7" value="0"></div>
                         <button id="rollDefender" class="btn-secondary">Roll Defender</button>
                         <div id="defenderResult" class="opposed-result"></div>
                     </div>
                 </div>
+                <button id="rollBothOpposed" class="btn-primary" style="width:100%;margin-top:12px;">Roll Both Sides</button>
                 <div id="opposedOutcome" class="opposed-outcome" style="display: none;"></div>
-                <button id="resetOpposed" class="btn-secondary" style="margin-top: 15px; width: 100%; display: none;">Reset Opposed Roll</button>
+                <button id="resetOpposed" class="btn-secondary opposed-reset-btn" style="display: none;">Reset Opposed Roll</button>
             </div>
         </section>
 
-        <!-- Tab: Initiative -->
         <section class="tab-content" id="tab-initiative">
             <div class="initiative-info-banner">
-                <strong>Initiative Tracker:</strong> Roll initiative (Reaction + Intuition + 1D6) for each combatant to determine turn order.
+                <strong>Initiative:</strong> Reaction + Intuition + sum of Initiative Dice. Tie-break: Reaction, then Intuition.
             </div>
             <div class="initiative-content">
                 <div class="initiative-add">
                     <h3>Add Combatant</h3>
                     <div class="initiative-inputs">
                         <input type="text" id="combatantName" placeholder="Name" class="initiative-name-input">
-                        <input type="number" id="combatantReaction" min="1" max="12" value="3" placeholder="Reaction" class="initiative-stat-input">
-                        <input type="number" id="combatantIntuition" min="1" max="12" value="3" placeholder="Intuition" class="initiative-stat-input">
+                        <input type="number" id="combatantReaction" min="1" max="12" value="3" placeholder="Rea" class="initiative-stat-input">
+                        <input type="number" id="combatantIntuition" min="1" max="12" value="3" placeholder="Int" class="initiative-stat-input">
+                        <input type="number" id="combatantInitDice" min="1" max="5" value="1" placeholder="D6s" class="initiative-stat-input" title="Initiative Dice">
+                        <button id="useCharInitStats" class="btn-secondary btn-small" type="button">From Character</button>
                         <button id="rollInitiative" class="btn-secondary">Roll Initiative</button>
                     </div>
                 </div>
                 <div class="initiative-list-container">
                     <div class="initiative-list-header">
                         <h3>Turn Order</h3>
-                        <button id="clearInitiative" class="btn-secondary" style="padding: 5px 10px; font-size: 0.9em;">Clear All</button>
+                        <button id="clearInitiative" class="btn-secondary btn-small">Clear All</button>
                     </div>
                     <div id="initiativeList" class="initiative-list"></div>
                 </div>
             </div>
         </section>
 
-        <!-- Bottom Sections -->
         <div class="bottom-sections">
             <div class="bottom-section">
                 <h2>📜 Roll History</h2>
@@ -296,40 +287,19 @@
             <div class="bottom-section">
                 <h2>📊 Statistics</h2>
                 <div class="statistics-content">
-                <div class="stats-grid-container">
-                    <div class="stat-card">
-                        <div class="stat-label">Total Rolls</div>
-                        <div class="stat-value" id="statTotalRolls">0</div>
+                    <div class="stats-grid-container">
+                        <div class="stat-card"><div class="stat-label">Total Rolls</div><div class="stat-value" id="statTotalRolls">0</div></div>
+                        <div class="stat-card"><div class="stat-label">Average Hits</div><div class="stat-value" id="statAvgHits">0.0</div></div>
+                        <div class="stat-card"><div class="stat-label">Success Rate</div><div class="stat-value" id="statSuccessRate">0%</div><div class="stat-subtext" id="statSuccessSubtext">(threshold or 1+ hits)</div></div>
+                        <div class="stat-card"><div class="stat-label">Glitch Rate</div><div class="stat-value" id="statGlitchRate">0%</div></div>
+                        <div class="stat-card"><div class="stat-label">Critical Glitches</div><div class="stat-value" id="statCriticalGlitches">0</div></div>
+                        <div class="stat-card"><div class="stat-label">Best Roll</div><div class="stat-value" id="statBestRoll">0</div></div>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Average Hits</div>
-                        <div class="stat-value" id="statAvgHits">0.0</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Success Rate</div>
-                        <div class="stat-value" id="statSuccessRate">0%</div>
-                        <div class="stat-subtext">(1+ hits)</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Glitch Rate</div>
-                        <div class="stat-value" id="statGlitchRate">0%</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Critical Glitches</div>
-                        <div class="stat-value" id="statCriticalGlitches">0</div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-label">Best Roll</div>
-                        <div class="stat-value" id="statBestRoll">0</div>
-                        <div class="stat-subtext">hits</div>
-                    </div>
+                    <button id="resetStatistics" class="btn-secondary stats-reset-btn">Reset Statistics</button>
                 </div>
-                <button id="resetStatistics" class="btn-secondary" style="width: 100%; margin-top: 15px;">Reset Statistics</button>
-            </div>
             </div>
         </div>
 
-        <!-- Presets Management Modal -->
         <div class="presets-modal" id="presetsModal" style="display: none;">
             <div class="modal-content">
                 <div class="modal-header">
@@ -337,15 +307,13 @@
                     <button class="close-modal" id="closePresetsModal">×</button>
                 </div>
                 <div class="modal-body">
-                    <button id="savePresetBtn" class="btn-primary" style="width: 100%; margin-bottom: 20px;">💾 Save Current as Preset</button>
+                    <button id="savePresetBtn" class="btn-primary preset-save-btn">💾 Save Current as Preset</button>
                     <div id="presetsList" class="presets-list"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="dice-roller.js"></script>
+    <script type="module" src="app/roller.js"></script>
 </body>
 </html>
-
-
