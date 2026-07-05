@@ -1,0 +1,14 @@
+[Unit]
+Description=oauth2-proxy for shadowrun.knospe.org
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+ExecStart=/usr/local/bin/oauth2-proxy --config=/etc/oauth2-proxy/oauth2-proxy-shadowrun.cfg
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

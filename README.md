@@ -85,9 +85,17 @@ npm test
 rules/          Pure SR6E rule logic (testable)
 app/            UI and localStorage
 tests/          Node test runner
+deploy/         nginx + homelab runbook (shadowrun.knospe.org)
 index.html      Main page
 styles.css      Styling
 ```
+
+## Production (homelab)
+
+Public URL: **https://shadowrun.knospe.org** (Cloudflare Tunnel + Authentik).
+
+See [deploy/DEPLOY.md](deploy/DEPLOY.md) for webhost, tunnel, and Authentik setup.
+
 
 ## Browser Compatibility
 

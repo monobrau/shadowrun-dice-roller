@@ -11,6 +11,7 @@ import {
 import { buyHitsWithoutRolling, calculateDicePool, SR6_SKILLS, ATTRIBUTE_LABELS } from '../rules/skills.js';
 import { rollInitiativeScore, sortInitiative } from '../rules/initiative.js';
 import { STORAGE_KEYS, loadJson, saveJson, loadArray, saveArray, removeKey } from './storage.js';
+import { playShadowrunRollSound, resumeAudioContext } from './sounds.js';
 
 const DEFAULT_ATTRIBUTES = {
     body: 3, agility: 3, reaction: 3, strength: 3,
@@ -73,6 +74,7 @@ class ShadowrunDiceRoller {
         this.updateConditionMonitors();
         this.updateStatisticsDisplay();
         this.updatePreEdgeButtons();
+        this.updateBuyHitsModeUI();
     }
 
     initializeElements() {
@@ -95,6 +97,10 @@ class ShadowrunDiceRoller {
         this.edgePointsInput = $('edgePoints');
         this.rollButton = $('rollButton');
         this.buyHitsMode = $('buyHitsMode');
+        this.buyHitsBanner = $('buyHitsBanner');
+        this.buyHitsPreview = $('buyHitsPreview');
+        this.rollStage = document.querySelector('.roll-stage');
+        this.preEdgeSection = $('preEdgeSection');
         this.copyRollBtn = $('copyRollBtn');
 
         this.resultsSection = $('resultsSection');
@@ -581,6 +587,7 @@ class ShadowrunDiceRoller {
         if (this.useCalculatedPool.checked) {
             this.dicePoolInput.value = pool > 0 ? pool : MIN_DICE_POOL;
         }
+        if (this.buyHitsMode?.checked) this.updateBuyHitsModeUI();
     }
 
     getEffectiveDicePool() {
@@ -591,6 +598,37 @@ class ShadowrunDiceRoller {
             return calculated > 0 ? calculated : (Number.isFinite(manualPool) ? manualPool : MIN_DICE_POOL);
         }
         return Number.isFinite(manualPool) ? manualPool : MIN_DICE_POOL;
+    }
+
+    updateBuyHitsModeUI() {
+        const active = this.buyHitsMode.checked;
+        const pool = this.getEffectiveDicePool();
+        const hits = buyHitsWithoutRolling(Math.max(0, pool));
+
+        this.rollStage?.classList.toggle('roll-stage--buy-hits', active);
+        if (this.buyHitsBanner) this.buyHitsBanner.hidden = !active;
+        if (this.preEdgeSection) this.preEdgeSection.style.display = active ? 'none' : '';
+
+        if (active) {
+            if (this.enableThreshold.checked) {
+                this.enableThreshold.checked = false;
+                this.thresholdValue.disabled = true;
+            }
+            if (this.buyHitsPreview) {
+                this.buyHitsPreview.textContent = pool < 4
+                    ? `Need at least 4 dice (current pool: ${pool}). No roll will be made.`
+                    : `${pool} dice → ${hits} hit${hits === 1 ? '' : 's'}. No dice will be rolled.`;
+            }
+            if (this.rollButton) {
+                this.rollButton.textContent = pool >= 4
+                    ? `Buy ${hits} Hit${hits === 1 ? '' : 's'} (no roll)`
+                    : 'Buy Hits (need 4+ dice)';
+                this.rollButton.classList.add('btn-buy-hits');
+            }
+        } else if (this.rollButton) {
+            this.rollButton.textContent = 'Roll Dice';
+            this.rollButton.classList.remove('btn-buy-hits');
+        }
     }
 
     updateConditionMonitors() {
@@ -642,6 +680,8 @@ class ShadowrunDiceRoller {
             this.displayResults(this.currentRoll, true);
             this.addToHistory(this.currentRoll);
             this.updateEdgeActions();
+            this.buyHitsMode.checked = false;
+            this.updateBuyHitsModeUI();
             return;
         }
 
@@ -675,12 +715,14 @@ class ShadowrunDiceRoller {
                 : `<span class="threshold-indicator threshold-failure">✗ Failed (need ${threshold})</span>`;
         }
 
-        this.hitCount.innerHTML = `${roll.hits} ${roll.hits === 1 ? 'Hit' : 'Hits'}${thresholdIndicator}`;
+        this.hitCount.innerHTML = roll.boughtHits
+            ? `${roll.hits} ${roll.hits === 1 ? 'Hit' : 'Hits'} <span class="buy-hits-tag">bought</span>${thresholdIndicator}`
+            : `${roll.hits} ${roll.hits === 1 ? 'Hit' : 'Hits'}${thresholdIndicator}`;
         if (countStats && !roll.boughtHits) this.updateStatistics(roll, thresholdEnabled, threshold);
 
         this.diceDisplay.innerHTML = '';
         if (roll.boughtHits) {
-            this.diceDisplay.innerHTML = `<p class="buy-hits-result">Bought ${roll.hits} hit(s) without rolling (${roll.dicePool} dice ÷ 4).</p>`;
+            this.diceDisplay.innerHTML = `<p class="buy-hits-result">No roll — bought <strong>${roll.hits}</strong> hit${roll.hits === 1 ? '' : 's'} from ${roll.dicePool} dice (SR6: 1 per 4, round down).</p>`;
         } else {
             roll.dice.forEach((die, index) => {
                 const el = document.createElement('div');
@@ -707,13 +749,15 @@ class ShadowrunDiceRoller {
 
         const exploded = roll.dice?.filter(d => d.exploded).length || 0;
         let summary = roll.boughtHits
-            ? `Bought ${roll.hits} hits from ${roll.dicePool} dice.`
+            ? `Bought ${roll.hits} ${roll.hits === 1 ? 'hit' : 'hits'} from ${roll.dicePool} dice (no roll).`
             : `Rolled ${roll.basePool ?? roll.dicePool} dice${roll.edgePoolBonus ? ` (+${roll.edgePoolBonus} Edge)` : ''}${exploded ? ` (${exploded} exploded)` : ''}. ${roll.hits} hits.`;
         if (roll.boughtHit) summary += ' (1 bought with Edge)';
         if (roll.edgeBoostId) summary += ` [Edge: ${EDGE_BOOSTS[roll.edgeBoostId]?.label || roll.edgeBoostId}]`;
         this.rollSummary.textContent = summary;
 
-        if (this.settings.enableSounds) this.playRollSound();
+        if (this.settings.enableSounds && !roll.boughtHits) {
+            this.playRollSound(roll.dice?.length || roll.dicePool || roll.basePool, false, roll.glitchType);
+        }
     }
 
     attachEventListeners() {
@@ -756,6 +800,10 @@ class ShadowrunDiceRoller {
         this.cancelDieSelectionBtn.addEventListener('click', () => this.cancelDieSelection());
         this.dicePoolInput.addEventListener('keypress', e => { if (e.key === 'Enter') this.rollDice(); });
         this.edgePointsInput.addEventListener('keypress', e => { if (e.key === 'Enter') this.rollDice(); });
+        this.buyHitsMode.addEventListener('change', () => this.updateBuyHitsModeUI());
+        this.dicePoolInput.addEventListener('input', () => {
+            if (this.buyHitsMode.checked) this.updateBuyHitsModeUI();
+        });
 
         this.statsToggle.addEventListener('click', () => {
             const open = this.statsContent.getAttribute('aria-expanded') === 'true';
@@ -895,7 +943,7 @@ class ShadowrunDiceRoller {
         this.updateOpposedOutcome();
         this.addToHistory(roll);
         this.updateStatistics(roll, false, 0);
-        if (this.settings.enableSounds) this.playRollSound();
+        if (this.settings.enableSounds) this.playRollSound(pool, false, roll.glitchType);
     }
 
     displayOpposedResult(roll, container) {
@@ -1008,7 +1056,7 @@ class ShadowrunDiceRoller {
         this.initiatives = sortInitiative(this.initiatives, () => rollDie());
         this.combatantName.value = '';
         this.updateInitiativeDisplay();
-        if (this.settings.enableSounds) this.playRollSound();
+        if (this.settings.enableSounds) this.playRollSound(initDice, true);
     }
 
     addInitiativeEdgeBonus(combatantId) {
@@ -1224,17 +1272,12 @@ class ShadowrunDiceRoller {
         event.target.value = '';
     }
 
-    playRollSound() {
-        if (!this.audioContext) this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = this.audioContext.createOscillator();
-        const gain = this.audioContext.createGain();
-        osc.connect(gain);
-        gain.connect(this.audioContext.destination);
-        osc.frequency.value = 800;
-        gain.gain.setValueAtTime(0.1, this.audioContext.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
-        osc.start();
-        osc.stop(this.audioContext.currentTime + 0.1);
+    playRollSound(diceCount = 6, short = false, glitchType = null) {
+        if (!this.audioContext) {
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        resumeAudioContext(this.audioContext);
+        playShadowrunRollSound(this.audioContext, { diceCount, short, glitchType });
     }
 }
 

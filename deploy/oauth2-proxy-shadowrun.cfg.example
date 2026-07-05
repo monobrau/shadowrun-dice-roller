@@ -1,0 +1,32 @@
+# /etc/oauth2-proxy/oauth2-proxy-shadowrun.cfg
+# Copy from Authentik OAuth2/OpenID provider after creation (see deploy/authentik-shadowrun.md)
+
+provider = "oidc"
+provider_display_name = "Authentik"
+oidc_issuer_url = "https://auth.knospe.org/application/o/shadowrun/"
+scope = "openid profile email"
+oidc_email_claim = "email"
+insecure_oidc_allow_unverified_email = true
+
+client_id = "REPLACE_WITH_CLIENT_ID"
+client_secret = "REPLACE_WITH_CLIENT_SECRET"
+
+redirect_url = "https://shadowrun.knospe.org/oauth2/callback"
+
+upstreams = [
+    "http://127.0.0.1:8081"
+]
+
+http_address = "127.0.0.1:4181"
+
+cookie_name = "_oauth2_proxy_shadowrun"
+cookie_secret = "REPLACE_WITH_BASE64_SECRET"
+cookie_secure = true
+cookie_domains = [".knospe.org"]
+
+email_domains = ["*"]
+skip_provider_button = true
+
+request_logging = true
+auth_logging = true
+standard_logging = true
