@@ -5,11 +5,11 @@ Static Shadowrun 6E dice roller on **webhost**, behind **Cloudflare Tunnel** and
 | Item | Value |
 |------|-------|
 | Public URL | `https://shadowrun.knospe.org` |
-| Host | webhost — `192.0.2.100` (`ssh lan-30-100`) |
+| Host | webhost (LAN; use your usual SSH host alias) |
 | App path | `/var/www/shadowrun-dice-roller` |
 | nginx backend | `127.0.0.1:8081` |
 | oauth2-proxy | `127.0.0.1:4181` → `/etc/oauth2-proxy/oauth2-proxy-shadowrun.cfg` |
-| Public ingress | webhost **cloudflared** tunnel `2b306e1d-699d-41c5-8d08-4cd52c2f5960` → `http://localhost:80` |
+| Public ingress | webhost **cloudflared** tunnel → `http://localhost:80` |
 | Authentik | Production IdP at `auth.knospe.org` (LXC 120 on Proxmox node-b) |
 
 ## Architecture
@@ -36,7 +36,7 @@ From your workstation (repo checkout):
 
 ```bash
 tar -cf - --exclude=.git app rules tests deploy index.html styles.css package.json README.md \
-  | ssh lan-30-100 "tar -xf - -C /var/www/shadowrun-dice-roller"
+  | ssh webhost "tar -xf - -C /var/www/shadowrun-dice-roller"
 ```
 
 Or on webhost after clone:
@@ -84,7 +84,7 @@ python3 -c "import os,base64; print(base64.urlsafe_b64encode(os.urandom(32)).dec
 DNS route (once):
 
 ```bash
-cloudflared tunnel route dns 2b306e1d-699d-41c5-8d08-4cd52c2f5960 shadowrun.knospe.org
+cloudflared tunnel route dns <TUNNEL_ID> shadowrun.knospe.org
 ```
 
 `/etc/cloudflared/config.yml` ingress (before the 404 catch-all):
@@ -132,4 +132,4 @@ In browser: open `https://shadowrun.knospe.org`, sign in, roll once, confirm loc
 - **No backend:** character data stays in each browser's localStorage. Use Export Character for backup.
 - **Players:** each person needs an Authentik account (or a shared group policy).
 - **Do not** add CF Access in front (SearXNG is the exception; other knospe.org apps use Authentik only).
-- **LAN DNS (`DC-05`):** If `ping shadowrun.knospe.org` fails on domain-joined PCs but `nslookup shadowrun.knospe.org 8.8.8.8` works, the domain controller likely cached **NXDOMAIN** from before the Cloudflare record existed. On **DC-05** (admin PowerShell): `Clear-DnsServerCache -Force` (or DNS Manager → server → Clear Cache). OPNsense (`192.0.2.10`) already resolves the name correctly.
+- **LAN DNS:** If `ping shadowrun.knospe.org` fails on domain-joined PCs but public DNS works, the DC likely cached NXDOMAIN from before the record existed. Clear the DC DNS cache, then confirm your LAN resolver answers the name.
